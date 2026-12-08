@@ -20,8 +20,13 @@ ENGINE_PY = Path(__file__).resolve().parents[3] / "python" / "python.exe"
 ENGINE_SCRIPT = ENGINE_DIR / "h3_prompt_optimizer.py"
 ENGINE_CONFIG = ENGINE_DIR / "config.json"
 
-TASKS = ["T2VA", "I2VA", "L2VA", "FL2VA", "REF2VA", "HYBRID", "V2VA", "RV2VA",
-         "T2I", "IMG_EDIT"]
+TASKS = ["T2VA", "I2VA", "L2VA", "FL2VA", "REF2VA", "HYBRID", "T2I", "IMG_EDIT"]
+# 旧称/别名兜底：历史工作流里存的旧任务代号统一映射到合法值
+TASK_ALIASES = {
+    "T2V": "T2VA", "I2V": "I2VA", "L2V": "L2VA", "FL2V": "FL2VA",
+    "R2V": "REF2VA", "REF2V": "REF2VA", "RV2V": "REF2VA", "RV2VA": "REF2VA",
+    "V2VA": "REF2VA", "V2V": "REF2VA",
+}
 CREATE_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
@@ -148,6 +153,7 @@ class MiniMaxH3PromptOptimizer:
             raise RuntimeError(f"找不到脚本: {ENGINE_SCRIPT}")
 
         task = str(task or "T2VA").strip().upper()
+        task = TASK_ALIASES.get(task, task)
         if task not in TASKS:
             raise RuntimeError(f"任务类型只能是 {', '.join(TASKS)}")
 
@@ -271,9 +277,7 @@ async def _h3_optimize_handler(request):
         return web.json_response({"error": "empty text"}, status=400)
     task = str(data.get("task") or "T2VA").strip().upper()
     if task not in TASKS:
-        mapping = {"T2V": "T2VA", "I2V": "I2VA", "FL2V": "FL2VA",
-                   "R2V": "REF2VA", "RV2V": "REF2VA", "L2V": "L2VA"}
-        task = mapping.get(task, "T2VA")
+        task = TASK_ALIASES.get(task, "T2VA")
     output_language = str(data.get("output_language") or "中文")
     duration = float(data.get("duration") or 10.0)
     max_tokens = int(data.get("max_tokens") or 4096)

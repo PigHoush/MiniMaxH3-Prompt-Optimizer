@@ -12,14 +12,14 @@ import re
 
 # ---------------------------------------------------------------- 公共
 def _lang_instruction(language: str) -> str:
-    """按用户选择输出语言。H3-Image 英文效果更好，但用户选中文就写中文。"""
+    """按用户选择输出语言。"""
     if str(language).lower().startswith("zh") or language == "中文":
         return (
-            "Write the optimized prompt in Simplified Chinese. "
-            "Text that literally appears inside the image keeps its own language "
-            "(Chinese stays Chinese, English stays English)."
+            "输出语言强制为中文：所有描述必须使用简体中文书写，不得输出英文句子。"
+            "只有画面中实际出现的文字保留其原语言（中文保持中文，英文保持英文）。"
+            "返回前检查，将所有英文自然语言描述改写成中文。"
         )
-    return "Write the optimized prompt in English."
+    return "Write the optimized prompt in English. Keep on-image text in its own language."
 
 
 def _no_text_rule(user_prompt: str) -> str:

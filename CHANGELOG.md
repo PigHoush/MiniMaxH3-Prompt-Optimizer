@@ -4,6 +4,45 @@
 
 ---
 
+## v2.2.1 — 2026-11-25（从 Director-Qwen-Prompt 回灌 27B-ABL 模型、环境对齐与引擎视频修复）
+
+### 背景
+- 本工程（Prompt-Optimizer）是 Director-Qwen-Prompt 的上游基线；Director 侧已完成 27B-Abliterated 整对落地、llama_cpp 0.4.6 适配与 mmproj 同目录优先修复。本轮把 Director 侧相对基线**新增的模型与环境更新**回灌到本工程，方向为 Director-Qwen-Prompt → Prompt-Optimizer。
+- 图片出图节点（v2.2.0 的 `ComfyUI_H3ImageRenderer`）与 T2I/IMG_EDIT 图片规则属本工程既有功能，与本次回灌无关，保留原样未改动。
+
+### 回灌内容
+- **模型整对**：`Q38-27B-ABL/` 主模型 `Qwen3.8-27B-abliterated-Q3_K_XL.gguf`（12.41GB）+ 投影 `mmproj-model-bf16.gguf`（0.87GB）从 Director 工程复制到本工程 `ComfyUI/models/Q38-27B-ABL/`；UD Q2/Q3/mmproj 本工程原有，未重复拷贝。
+- **环境对齐**：`llama_cpp` 0.3.40 → 0.4.6+cu130（复用 Director 同 ABI 的 ctypes 绑定与自包含 dll，先卸载旧版并备份到 `engine/备份/llama_cpp-0.3.40/`）；`numpy` 2.5.4 → 1.26.4。torch 2.9.1+cu130、gguf 0.17.1、diskcache 5.6.3、pillow 11.0.0、sageattention 2.2.0 两侧本就一致，未改动。
+- **引擎修复**（`engine/h3_prompt_optimizer.py`）：
+  - `_matching` 增加同目录优先：与主模型同一父目录存在 mmproj 时直接采用，避免通用名投影身份解析不出时被错配到其他档位。
+  - `load_optimizer` 相对目录一律锚定 ROOT（engine 目录）并 `resolve()` 成绝对路径，不依赖子进程 cwd；扫描记录 path 为绝对路径，与 `scan_visual` 键一致。
+- **vendor 适配**（`engine/vendor/Goohai-MiniMax-H3_Integration/prompt_optimizer.py`）：handler 构造参数 `clip_model_path` → `mmproj_path`，对齐 0.4.6 签名。
+- **默认档**：`config.json` 的 `local_model`/`local_mmproj` 由 UD Q3 整对切到 27B-ABL 整对；UD 两档仍可在下拉手动选用。
+
+### 校验
+- **静态编译（通过）**：Python 3.12.10 `py_compile` 引擎与 vendor 脚本 `rc=0`；`config.json` JSON 解析正常，默认指向 ABL 整对，`model_dirs` 仍为 `../ComfyUI/models`。
+- **模型完整性（通过）**：源侧两个 ABL gguf 字节数与 Director 一致；gguf 头部校验主模型 `arch=qwen35`、866 张量，投影 `arch=clip`、334 张量，拷贝未损坏。
+- **CLI 扫描（通过）**：`--models` 列出 3 档——ABL 命中同目录 `mmproj-model-bf16.gguf`，UD Q2/Q3 命中 `mmproj-Qwen3.8-27B-F16.gguf`，未发生跨档错配。
+- **CLI 出词闭环（通过）**：T2VA 纯文本，56.0s / 551 字符，三段式（integrated_multimodal_description / overall_soundscape / non_diegetic_music），简体中文正常，画面描述与输入一致；0.4.6 handler 以 `mmproj_path` 正常加载 mtmd，无 mtmd 失败、无 500。
+- **HTTP 探活（通过）**：起本工程 ComfyUI 实例（端口 8199），`object_info` 1507 节点，`MiniMaxH3PromptOptimizer`、`MiniMaxH3ImageRenderer` 均已注册，启动 err 无 Traceback / ImportError；`POST /h3_optimize` 未传 model（走 config 默认 ABL），T2VA 返回 608 字符三段式，简体中文正常，无 500。
+
+### 遗留与备注
+- 后端节点代码本轮未改动；HTTP `/h3_optimize` 链路已随 8199 实例探活闭环。
+- `opencv-python-headless 5.0.0.93` 要求 `numpy>=2`，与本次对齐的 numpy 1.26.4 存在版本告警（本工程既有依赖状态，优化器链路不依赖该 opencv）；如其他模块用到 opencv 需另行评估。
+- 0.3.40 旧运行时已备份在 `engine/备份/llama_cpp-0.3.40/`，如需回滚可还原该目录与对应 dist-info。
+- 加载时 `Qwen-VL models require at minimum 1024 image tokens` 等提示为 llama.cpp 既有告警，不影响出词。
+
+### 改动文件
+| 文件 | 改动 |
+|------|------|
+| `ComfyUI/models/Q38-27B-ABL/` | 新增 27B-ABL 整对（主模型 + bf16 投影） |
+| `python/` | llama_cpp 0.3.40→0.4.6+cu130；numpy 2.5.4→1.26.4 |
+| `engine/h3_prompt_optimizer.py` | `_matching` 同目录优先；`load_optimizer` ROOT 锚定 resolve |
+| `engine/vendor/Goohai-MiniMax-H3_Integration/prompt_optimizer.py` | handler 参数名 `clip_model_path`→`mmproj_path` |
+| `engine/config.json` | 默认档由 UD Q3 切到 27B-ABL 整对 |
+
+---
+
 ## v1.0.0 — 2026-11-初
 
 ### 环境信息

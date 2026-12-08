@@ -32,3 +32,16 @@ Desktop.ini
 .DS_Store
 __pycache__/
 *.pyc
+
+# 备份与运行时输出（不提交）
+*.bak
+*.bak-*
+engine/备份/
+engine/日志/
+engine/输出/
+ComfyUI_backup_*/
+_comfy_new/
+*.zip
+
+# 放行出图节点（ComfyUI/custom_nodes/* 默认忽略）
+!ComfyUI/custom_nodes/ComfyUI_H3ImageRenderer/
