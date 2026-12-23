@@ -4,6 +4,12 @@
 
 ---
 
+## docs — 2026-12-23（README 补徽章、补 LICENSE、About 去掉 `> ` 前缀）
+
+- 徽章 5 个（ComfyUI 自定义节点 · Qwen3.8-27B-VL · modes 8 video + 2 image · Python · MIT）。
+- 新增 MIT `LICENSE`（`Copyright (c) 2026 PigHoush`）——本仓此前没有 LICENSE 文件，README 也没有许可段。
+- About 简介去掉多余的行首 `> ` 并重写；补 topics（comfyui / comfyui-node / prompt-optimizer / minimax-h3 / qwen / local-llm / video-generation）。
+- 界面截图暂缺：clone 下来的仓不含 `python/` 与 `ComfyUI/main.py`，本机没有装本节点的 ComfyUI 环境，起不来就拍不了。代码与版本号不动。
 ## v2.2.1 — 2026-11-25（从 Director-Qwen-Prompt 回灌 27B-ABL 模型、环境对齐与引擎视频修复）
 
 ### 背景
