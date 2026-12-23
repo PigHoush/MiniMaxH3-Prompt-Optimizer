@@ -1,5 +1,11 @@
 # MiniMaxH3-Prompt-Optimizer
 
+[![ComfyUI](https://img.shields.io/badge/ComfyUI-custom%20node-1F2937.svg)](https://github.com/comfyanonymous/ComfyUI)
+[![Qwen](https://img.shields.io/badge/Qwen-3.8--27B--VL%20GGUF-6E56CF.svg)](#)
+[![modes](https://img.shields.io/badge/modes-8%20video%20%2B%202%20image-4B5563.svg)](#)
+[![version](https://img.shields.io/badge/version-v2.2.1-blue.svg)](CHANGELOG.md)
+[![license](https://img.shields.io/badge/license-MIT-3DA639.svg)](LICENSE)
+
 ComfyUI 自定义节点，内嵌 Qwen3.8-27B-VL 本地大模型，按 MiniMax H3 视频生成规范自动优化提示词。自包含素材面板（图/视频/音频上传+预览），支持 8 种生成模式动态切换，直通输出素材到下游节点。
 
 ## 这是什么
@@ -60,3 +66,7 @@ ComfyUI 自定义节点，内嵌 Qwen3.8-27B-VL 本地大模型，按 MiniMax H3
 ## 更新日志
 
 详见 [CHANGELOG.md](CHANGELOG.md)
+
+## 许可
+
+MIT。可以自用、改、二次分发；改了最好标一下来源。
